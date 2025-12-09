@@ -12,18 +12,20 @@ from routes.degree import degree_routes
 from routes.stream import stream_routes
 from routes.students import students_routes
 from routes.school_interest import school_interest_routes
-from routes.quiz import quiz_routes
 from routes.mindmap import mindmap_bp
 from routes.timeline import timeline_routes
 from routes.pata_nahi import voice_riasec_bp
+from routes.quiz2 import quiz_bp
+from routes.voice_call_routes import call_bp
 
-# NEW: Import the call blueprint
-from routes.voice_call_routes import call_bp  # Adjust filename if needed
 
 def create_app() -> Flask:
     load_dotenv()
 
     app = Flask(__name__)
+
+    # ✅ IMPORTANT: Set secret key here
+    app.secret_key = os.getenv("FLASK_SECRET_KEY", "super_secret_key_123")
 
     CORS(
         app,
@@ -58,14 +60,13 @@ def create_app() -> Flask:
     app.register_blueprint(stream_routes, url_prefix="/api")
     app.register_blueprint(students_routes, url_prefix="/api")
     app.register_blueprint(school_interest_routes, url_prefix="/api")
-    app.register_blueprint(quiz_routes, url_prefix="/api")
     app.register_blueprint(timeline_routes, url_prefix="/api")
-   
-    app.register_blueprint(mindmap_bp, url_prefix="/api") 
+    app.register_blueprint(mindmap_bp, url_prefix="/api")
     app.register_blueprint(voice_riasec_bp, url_prefix="/api")
-
-    # NEW: Register the call blueprint
     app.register_blueprint(call_bp, url_prefix="/api")
+
+    # ⚠ No prefix here because quiz2.py already defines /api/quiz
+    app.register_blueprint(quiz_bp)
 
     @app.get("/health")
     def health():

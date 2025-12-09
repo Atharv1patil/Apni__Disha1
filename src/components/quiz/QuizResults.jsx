@@ -7,7 +7,6 @@ import { Card, CardHeader, CardContent, CardTitle } from "../ui/card"
 import { Button } from "../ui/button"
 import {
   ArrowLeft,
-  TrendingUp,
   BookOpen,
   Target,
   GraduationCap,
@@ -17,27 +16,16 @@ import {
   ChevronUp,
 } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
-import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer } from "recharts"
 import axios from "axios"
 
 /**
  * QuizResults.jsx
- * - Displays results from backend API
- * - Shows stream, degrees, specializations from recommendations
- * - RIASEC stats radar chart
- * - Removed college recommendation section/button
+ * - Displays results from backend API (/recommend)
+ * - Shows categories with reasons
+ * - Detailed recommendations: career, reason, stream, degrees/specializations, advice, confidence
+ * - Removed RIASEC radar chart and top traits (no scores in new JSON)
  * - Logs results to console and updates student profile with quiz_results
  */
-
-// RIASEC trait descriptions
-const TRAIT_INFO = {
-  R: { name: "Realistic", color: "from-orange-500 to-red-500", icon: "🔧" },
-  I: { name: "Investigative", color: "from-blue-500 to-cyan-500", icon: "🔬" },
-  A: { name: "Artistic", color: "from-pink-500 to-rose-500", icon: "🎨" },
-  S: { name: "Social", color: "from-green-500 to-emerald-500", icon: "👥" },
-  E: { name: "Enterprising", color: "from-yellow-500 to-orange-500", icon: "💼" },
-  C: { name: "Conventional", color: "from-purple-500 to-indigo-500", icon: "📊" },
-}
 
 const API_BASE_URL = "http://127.0.0.1:8080/api"
 
@@ -114,30 +102,7 @@ const QuizResults = () => {
     }
   }
 
-  // Transform normalized scores to radar data
-  const radarData = useMemo(() => {
-    if (!results?.normalized_scores) return []
-    return Object.entries(results.normalized_scores).map(([trait, score]) => ({
-      subject: TRAIT_INFO[trait]?.name || trait,
-      trait: trait,
-      A: Math.round(score * 100),
-      fullMark: 100,
-    }))
-  }, [results])
-
-  // Sort scores for display
-  const sortedScores = useMemo(() => {
-    if (!results?.normalized_scores) return []
-    return Object.entries(results.normalized_scores)
-      .sort((a, b) => b[1] - a[1])
-      .map(([trait, score]) => ({
-        trait,
-        score,
-        info: TRAIT_INFO[trait] || { name: trait, color: "from-gray-500 to-gray-600", icon: "❓" },
-      }))
-  }, [results])
-
-  const topTraits = results?.top_traits || []
+  const categories = results?.categories || []
   const recommendations = results?.recommendations || []
 
   if (loading) {
@@ -182,93 +147,48 @@ const QuizResults = () => {
 
         {/* Header */}
         <div className="text-center">
-          <h1 className="text-4xl font-extrabold text-gray-900 mb-2">Your RIASEC Career Report</h1>
+          <h1 className="text-4xl font-extrabold text-gray-900 mb-2">Your Personalized Career Assessment Report</h1>
           <p className="text-gray-700 max-w-2xl mx-auto">
-            Based on your quiz responses, here are your personality profile and recommended career paths.
+            Based on your open-ended responses, RIASEC interests, and OCEAN personality traits, we've analyzed your profile to recommend tailored career paths for your journey in Classes 9–12 and beyond.
           </p>
         </div>
 
-        {/* Top Traits Highlight */}
-        {topTraits.length > 0 && (
+        {/* Career Categories */}
+        {categories.length > 0 && (
           <Card className="overflow-hidden rounded-3xl shadow-xl border border-blue-300">
             <div className="bg-gradient-to-r from-blue-700 to-indigo-700 p-6 text-center">
               <CardTitle className="text-3xl font-extrabold text-white flex justify-center items-center gap-3">
-                <TrendingUp className="h-7 w-7 text-white" />
-                Your Top RIASEC Traits
+                <Target className="h-7 w-7 text-white" />
+                Identified Career Categories
               </CardTitle>
             </div>
-
             <CardContent className="p-8 bg-white">
-              <div className="flex justify-center gap-4 flex-wrap mb-6">
-                {topTraits.map((trait, idx) => (
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {categories.map((cat, idx) => (
                   <motion.div
                     key={idx}
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: idx * 0.1 }}
-                    className={`bg-gradient-to-r ${TRAIT_INFO[trait.trait]?.color || "from-gray-500 to-gray-600"} text-white px-6 py-3 rounded-full text-xl font-bold shadow-lg flex items-center gap-2`}
+                    className="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 rounded-2xl border border-blue-200 shadow-md"
                   >
-                    <span>{TRAIT_INFO[trait.trait]?.icon}</span>
-                    <span>{TRAIT_INFO[trait.trait]?.name || trait.trait}</span>
+                    <h3 className="font-bold text-xl text-blue-800 mb-3">{cat.name}</h3>
+                    <p className="text-gray-700 leading-relaxed text-sm">{cat.reason}</p>
                   </motion.div>
                 ))}
               </div>
-
-              <p className="text-gray-700 max-w-xl mx-auto text-center leading-relaxed">
-                Your personality code is <span className="font-bold text-blue-600">{topTraits.map(t => t.trait).join("")}</span>. This
-                combination suggests careers that involve{" "}
-                {topTraits.map((t) => TRAIT_INFO[t.trait]?.name?.toLowerCase()).join(", ")} activities.
+              <p className="text-gray-600 max-w-xl mx-auto text-center mt-6 italic">
+                These categories are derived from your interests, personality, and preferences, ensuring a holistic match.
               </p>
             </CardContent>
           </Card>
         )}
 
-        {/* RIASEC Scores Radar Chart */}
-        {radarData.length > 0 && (
-          <Card className="rounded-3xl shadow-xl hover:shadow-2xl transition-all bg-white/90 backdrop-blur-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3 text-2xl">
-                <Target className="h-6 w-6 text-indigo-600" /> RIASEC Profile Radar
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-80 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart data={radarData}>
-                    <PolarGrid />
-                    <PolarAngleAxis dataKey="subject" />
-                    <PolarRadiusAxis angle={90} domain={[0, 100]} />
-                    <Radar name="Score" dataKey="A" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.3} strokeWidth={2} />
-                  </RadarChart>
-                </ResponsiveContainer>
-              </div>
-
-              <div className="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                {sortedScores.map(({ trait, score, info }, idx) => (
-                  <motion.div
-                    key={trait}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.06 }}
-                    whileHover={{ scale: 1.03 }}
-                    className={`bg-gradient-to-r ${info.color} text-white p-4 rounded-xl shadow-lg text-center`}
-                  >
-                    <div className="text-2xl mb-1">{info.icon}</div>
-                    <div className="font-bold text-sm">{info.name}</div>
-                    <div className="text-2xl font-extrabold">{Math.round(score * 100)}%</div>
-                    {idx === 0 && <div className="text-xs bg-white/20 px-2 py-1 rounded-full mt-1">Top</div>}
-                  </motion.div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Career Recommendations with Stream, Degrees, Specializations */}
+        {/* Career Recommendations */}
         <Card className="rounded-3xl shadow-xl hover:shadow-2xl transition-all bg-white/90 backdrop-blur-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-3 text-2xl">
-              <BookOpen className="h-6 w-6 text-green-600" /> Career Recommendations
+              <BookOpen className="h-6 w-6 text-green-600" /> Top Career Recommendations
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -284,9 +204,10 @@ const QuizResults = () => {
                     transition={{ delay: idx * 0.1 }}
                     className="relative bg-gradient-to-br from-white to-gray-50 p-6 rounded-2xl shadow-lg border-2 border-gray-200 hover:border-green-300 transition-all"
                   >
-                    {/* Rank Badge */}
-                    <div className="absolute -top-3 -left-3 bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold shadow-lg">
-                      #{idx + 1}
+                    {/* Rank Badge with Confidence */}
+                    <div className="absolute -top-3 -left-3 bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded-full w-12 h-12 flex flex-col items-center justify-center font-bold shadow-lg text-sm">
+                      <span>#{idx + 1}</span>
+                      <span className="text-xs mt-1">{rec.confidence}%</span>
                     </div>
 
                     {/* Career Header */}
@@ -294,15 +215,29 @@ const QuizResults = () => {
                       <div className="flex-1">
                         <h3 className="font-bold text-xl text-gray-900 mb-2">{rec.career}</h3>
 
+                        {/* Category Badge */}
+                        {rec.category && (
+                          <span className="inline-block bg-gradient-to-r from-green-500 to-emerald-500 text-white px-4 py-1 rounded-full text-sm font-medium shadow-md mb-3">
+                            {rec.category}
+                          </span>
+                        )}
+
                         {/* Stream Badge */}
                         {rec.stream && (
-                          <span className="inline-block bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-4 py-1 rounded-full text-sm font-medium shadow-md mb-3">
+                          <span className="inline-block bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-4 py-1 rounded-full text-sm font-medium shadow-md mb-3 ml-2">
                             {rec.stream} Stream
                           </span>
                         )}
 
+                        {/* Career Type */}
+                        {rec.career_type && (
+                          <span className="inline-block bg-gradient-to-r from-purple-500 to-pink-500 text-white px-3 py-1 rounded-full text-xs font-medium shadow-md mb-3 ml-2">
+                            {rec.career_type}
+                          </span>
+                        )}
+
                         {/* Reason */}
-                        <p className="text-gray-600 text-sm leading-relaxed">{rec.reason}</p>
+                        <p className="text-gray-600 text-sm leading-relaxed mb-3">{rec.reason}</p>
                       </div>
 
                       <Button
@@ -319,9 +254,9 @@ const QuizResults = () => {
                       </Button>
                     </div>
 
-                    {/* Degrees & Specializations - Expandable */}
+                    {/* Expandable: Advice, Degrees & Specializations */}
                     <AnimatePresence>
-                      {expandedCareer === idx && rec.degrees && rec.degrees.length > 0 && (
+                      {expandedCareer === idx && (
                         <motion.div
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
@@ -329,49 +264,59 @@ const QuizResults = () => {
                           transition={{ duration: 0.3 }}
                           className="overflow-hidden ml-6"
                         >
-                          <div className="border-t border-gray-200 pt-4 mt-2">
-                            <h4 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                              <GraduationCap className="h-5 w-5 text-purple-500" />
-                              Recommended Degrees & Specializations
-                            </h4>
+                          <div className="border-t border-gray-200 pt-4 mt-2 space-y-4">
+                            {/* Advice */}
+                            {rec.advice && (
+                              <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-4 rounded-xl border border-green-100">
+                                <h4 className="font-semibold text-green-800 mb-2 flex items-center gap-2">
+                                  🎯 Personalized Advice
+                                </h4>
+                                <p className="text-gray-700 text-sm">{rec.advice}</p>
+                              </div>
+                            )}
 
-                            <div className="space-y-4">
-                              {rec.degrees.map((degreeObj, dIdx) => (
-                                <div
-                                  key={dIdx}
-                                  className="bg-gradient-to-r from-purple-50 to-blue-50 p-4 rounded-xl border border-purple-100"
-                                >
-                                  <div className="font-semibold text-purple-800 mb-2 flex items-center gap-2">
-                                    <Award className="h-4 w-4" />
-                                    {degreeObj.degree}
-                                  </div>
-
-                                  {degreeObj.specializations && degreeObj.specializations.length > 0 && (
-                                    <div className="flex flex-wrap gap-2">
-                                      {degreeObj.specializations.map((spec, sIdx) => (
-                                        <span
-                                          key={sIdx}
-                                          className="bg-white text-gray-700 px-3 py-1 rounded-full text-sm border border-gray-200 shadow-sm"
-                                        >
-                                          {spec}
-                                        </span>
-                                      ))}
+                            {/* Degrees & Specializations */}
+                            {rec.degrees && rec.degrees.length > 0 && (
+                              <div className="bg-gradient-to-r from-purple-50 to-blue-50 p-4 rounded-xl border border-purple-100">
+                                <h4 className="font-semibold text-purple-800 mb-3 flex items-center gap-2">
+                                  <GraduationCap className="h-5 w-5 text-purple-500" />
+                                  Recommended Degrees & Specializations
+                                </h4>
+                                <div className="space-y-3">
+                                  {rec.degrees.map((degreeObj, dIdx) => (
+                                    <div key={dIdx} className="bg-white p-3 rounded-lg border border-gray-200">
+                                      <div className="font-semibold text-purple-800 mb-2 flex items-center gap-2">
+                                        <Award className="h-4 w-4" />
+                                        {degreeObj.degree}
+                                      </div>
+                                      {degreeObj.specializations && degreeObj.specializations.length > 0 && (
+                                        <div className="flex flex-wrap gap-2">
+                                          {degreeObj.specializations.map((spec, sIdx) => (
+                                            <span
+                                              key={sIdx}
+                                              className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-sm border border-purple-200"
+                                            >
+                                              {spec}
+                                            </span>
+                                          ))}
+                                        </div>
+                                      )}
                                     </div>
-                                  )}
+                                  ))}
                                 </div>
-                              ))}
-                            </div>
+                              </div>
+                            )}
                           </div>
                         </motion.div>
                       )}
                     </AnimatePresence>
 
-                    {/* Show expand hint if degrees exist */}
-                    {rec.degrees && rec.degrees.length > 0 && expandedCareer !== idx && (
+                    {/* Show expand hint if expandable content exists */}
+                    {(rec.degrees && rec.degrees.length > 0) || rec.advice ? (
                       <div className="ml-6 mt-2 text-sm text-blue-600">
-                        Click to view {rec.degrees.length} degree{rec.degrees.length > 1 ? "s" : ""} & specializations
+                        Click to view detailed advice and degrees
                       </div>
-                    )}
+                    ) : null}
                   </motion.div>
                 ))}
               </div>

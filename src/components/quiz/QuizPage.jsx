@@ -1,19 +1,21 @@
-// Updated QuizPage.jsx
+// Updated QuizPage.jsx — fixes for intermittent question loading and stale-state bugs
 "use client"
 
 import { useEffect, useState, useRef } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { Card, CardHeader, CardContent, CardTitle } from "../ui/card"
 import { Button } from "../ui/button"
+import { Alert, AlertDescription } from "../ui/alert"
 import { ArrowLeft, ArrowRight, CheckCircle, Clock, Trophy, Loader2, Phone, X } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import Confetti from "react-dom-confetti"
 import axios from "axios"
 
-// Configurable constants
-const NUM_RIASEC_QUESTIONS = 9
-const NUM_MCQ_QUESTIONS = 5
-const TOTAL_QUESTIONS = NUM_RIASEC_QUESTIONS + NUM_MCQ_QUESTIONS
+// Configurable constants (match backend)
+const NUM_OPEN = 12
+const NUM_RIASEC = 5
+const NUM_OCEAN = 5
+const TOTAL_QUESTIONS = NUM_OPEN + NUM_RIASEC + NUM_OCEAN
 
 const API_BASE_URL = "http://127.0.0.1:8080/api/quiz"
 const CALL_API_URL = "http://127.0.0.1:8080/api/trigger-call"
@@ -78,23 +80,6 @@ const LikertEmoji = ({ value, selected, onClick }) => {
     </motion.button>
   )
 }
-
-const McqOption = ({ letter, text, selected, onClick }) => (
-  <motion.button
-    whileHover={{ scale: 1.02 }}
-    whileTap={{ scale: 0.98 }}
-    onClick={() => onClick(letter)}
-    className={`text-left px-6 py-4 rounded-xl border-2 transition-all font-medium focus:outline-none focus:ring-2 w-full ${
-      selected
-        ? "bg-gradient-to-r from-blue-500 to-purple-500 text-white border-transparent shadow-lg"
-        : "bg-white text-gray-800 hover:bg-gray-50 border-gray-300 hover:border-blue-300"
-    }`}
-    aria-pressed={selected}
-  >
-    <span className="font-bold text-lg mr-3">{letter}.</span>
-    <span>{text}</span>
-  </motion.button>
-)
 
 /* -------------------------
    Phone Call Modal Component
@@ -213,25 +198,22 @@ const QuizPage = () => {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const [questions, setQuestions] = useState([])
-  const [validationError, setValidationError] = useState("")
-  const [loading, setLoading] = useState(true)
-  const [submitting, setSubmitting] = useState(false)
-  const [mcqLoaded, setMcqLoaded] = useState(false)
-
-  // Quiz progress & answers
+  const [sessionId, setSessionId] = useState(null)
+  const [questions, setQuestions] = useState([]) // Track loaded questions for UI
   const [current, setCurrent] = useState(0)
   const [answers, setAnswers] = useState({})
   const [points, setPoints] = useState(0)
   const [showConfetti, setShowConfetti] = useState(false)
   const [error, setError] = useState("")
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+  const [quizComplete, setQuizComplete] = useState(false) // New: Track completion
 
   // Phone call modal state
   const [modalOpen, setModalOpen] = useState(false)
   const [callStatus, setCallStatus] = useState("")
 
   // Chat / mentor states
-  const [chatOpen, setChatOpen] = useState(false)
   const [messages, setMessages] = useState([
     { from: "bot", text: "Hi! I'm your assistant. Ask me about courses, exams, or colleges." },
   ])
@@ -244,61 +226,91 @@ const QuizPage = () => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages])
 
+  // Start quiz session and load first question
   useEffect(() => {
-    const loadRiasecQuestions = async () => {
-      setLoading(true)
-      setValidationError("")
+    const startQuiz = async () => {
       try {
-        let tempAsked = { R: [], I: [], A: [], S: [], E: [], C: [] }
-        let tempQuestions = []
-
-        for (let i = 0; i < NUM_RIASEC_QUESTIONS; i++) {
-          const response = await axios.post(`${API_BASE_URL}/next-question`, { questions_asked: tempAsked })
-          if (response.data.success) {
-            const { trait, question } = response.data
-            const qId = `q${i}`
-            tempQuestions.push({
-              id: qId,
-              section: trait,
-              text: question,
-              type: "likert",
-              icon: getTraitIcon(trait),
-              trait,
-            })
-            tempAsked[trait].push(question)
-          } else {
-            throw new Error(response.data.message || "Failed to load question")
-          }
+        const startRes = await axios.post(`${API_BASE_URL}/start`)
+        const sid = startRes.data.session_id
+        if (sid) {
+          // set state AND immediately use the returned session id to fetch the first question.
+          setSessionId(sid)
+          console.log("Session started with ID:", sid)
+          // IMPORTANT: pass sid directly rather than relying on state-update timing
+          await loadQuestion(sid)
+        } else {
+          throw new Error("Failed to start quiz session")
         }
-
-        setQuestions(tempQuestions)
-        setCurrent(0)
       } catch (err) {
-        console.error("[v0] Error loading RIASEC questions:", err)
-        setValidationError(err.message || "Could not connect to server. Please check your connection.")
+        console.error("Error starting quiz:", err)
+        setError("Could not start quiz. Please check your connection.")
       } finally {
         setLoading(false)
       }
     }
 
-    loadRiasecQuestions()
+    startQuiz()
   }, [])
 
-  // Helper to get icon based on RIASEC trait
-  const getTraitIcon = (trait) => {
-    const icons = {
-      R: "🔧", // Realistic
-      I: "🔬", // Investigative
-      A: "🎨", // Artistic
-      S: "👥", // Social
-      E: "💼", // Enterprising
-      C: "📊", // Conventional
+  // loadQuestion now accepts an optional session id so caller can pass the id returned by the start endpoint.
+  const loadQuestion = async (sidParam) => {
+    const sid = sidParam || sessionId
+    if (!sid) return
+    setLoading(true)
+
+    try {
+      const response = await axios.post(`${API_BASE_URL}/question`, { session_id: sid })
+      console.log("Loaded question response:", response.data) // Debug log for full response
+
+      if (response.data.stage === "done") {
+        console.log("Quiz is complete - no more questions.")
+        setQuizComplete(true)
+        setLoading(false)
+        return
+      }
+
+      const qData = response.data
+      const questionBase = {
+        stage: qData.stage,
+        number: qData.question_number,
+        totalInStage: qData.total_in_stage,
+        text: qData.question,
+        type: qData.type,
+        trait: qData.trait || null,
+        icon: getStageIcon(qData.stage, qData.trait),
+      }
+
+      // Use functional updater to avoid stale closure over `questions` length
+      setQuestions((prev) => {
+        const idx = prev.length
+        const qWithId = { ...questionBase, id: `q${idx}` }
+        // update current to new index
+        setCurrent(idx)
+        return [...prev, qWithId]
+      })
+    } catch (err) {
+      console.error("Error loading question:", err)
+      setError("Failed to load next question.")
+    } finally {
+      setLoading(false)
     }
-    return icons[trait] || "❓"
+  }
+
+  // Helper to get icon based on stage/trait
+  const getStageIcon = (stage, trait) => {
+    const icons = {
+      open: "💭",
+      riasec: { R: "🔧", I: "🔬", A: "🎨", S: "👥", E: "💼", C: "📊" },
+      ocean: { O: "🌊", C: "🎭", E: "⚡", A: "😊", N: "🌀" },
+    }
+    if (stage === "open") return icons.open
+    if (stage === "riasec" && trait) return icons.riasec[trait] || "❓"
+    if (stage === "ocean" && trait) return icons.ocean[trait] || "❓"
+    return "❓"
   }
 
   /* -------------------------
-     Chat helpers
+     Chat helpers (unchanged)
   ------------------------- */
   const handleSend = async () => {
     if (!input.trim()) return
@@ -336,84 +348,84 @@ const QuizPage = () => {
   ------------------------- */
   const answeredCount = Object.keys(answers).length
   const progress = TOTAL_QUESTIONS === 0 ? 0 : Math.round((answeredCount / TOTAL_QUESTIONS) * 100)
-  const q = questions[current]
+  const q = questions[current] || null
 
   const validateAnswerValue = (question, value) => {
     if (!question) return false
-    if (question.type === "likert") {
+    if (question.type === "text") {
+      return typeof value === "string" && value.trim().length > 0
+    }
+    if (question.type === "rating") {
       const v = Number(value)
       return Number.isInteger(v) && v >= 1 && v <= 5
-    }
-    if (question.type === "mcq") {
-      return question.options && Object.keys(question.options).includes(value)
     }
     return false
   }
 
+  // setAnswer uses functional update to avoid stale answers state and to update points reliably
   const setAnswer = (qid, value) => {
-    const question = questions.find((qq) => qq.id === qid)
-    if (!validateAnswerValue(question, value)) {
-      setError("Selected value is invalid for this question.")
-      setTimeout(() => focusErrorRef.current?.focus?.(), 0)
-      return
-    }
-    setAnswers((prev) => ({ ...prev, [qid]: value }))
-    setPoints((prev) => prev + (prevAnswersHas(qid) ? 0 : 10))
+    setAnswers((prev) => {
+      const exists = Object.prototype.hasOwnProperty.call(prev, qid)
+      if (!exists) {
+        // increment points once when first answering this question
+        setPoints((p) => p + 10)
+      }
+      return { ...prev, [qid]: value }
+    })
     setError("")
   }
 
-  const prevAnswersHas = (qid) => Object.prototype.hasOwnProperty.call(answers, qid)
-
   const next = async () => {
     if (!q) {
-      setError("Question not found. Can't proceed.")
+      setError("No question loaded. Please refresh.")
       return
     }
-    if (!answers[q.id]) {
-      setError("Please select an option before continuing.")
+
+    const answerValue = answers[q.id]
+    if (!validateAnswerValue(q, answerValue)) {
+      setError("Please provide a valid response for this question.")
       focusErrorRef.current?.focus?.()
       return
     }
     setError("")
 
-    if (current === NUM_RIASEC_QUESTIONS - 1 && !mcqLoaded) {
-      // Load MCQs after RIASEC phase
+    try {
       setLoading(true)
-      try {
-        const riasecHistory = questions.slice(0, NUM_RIASEC_QUESTIONS).map((qq, i) => ({
-          trait: qq.trait,
-          question: qq.text,
-          rating: Number(answers[qq.id]),
-        }))
+      // Submit answer and get next question (or done)
+      const response = await axios.post(`${API_BASE_URL}/answer`, {
+        session_id: sessionId,
+        answer: answerValue,
+      })
+      console.log("Answer response (next question or done):", response.data) // Debug
 
-        const response = await axios.post(`${API_BASE_URL}/generate-mcq`, {
-          qa_history: riasecHistory,
-          num_questions: NUM_MCQ_QUESTIONS,
-        })
-
-        if (response.data.success) {
-          const mcqs = response.data.questions.map((mq, i) => ({
-            id: `mcq${i}`,
-            section: "MCQ",
-            text: mq.question,
-            type: "mcq",
-            options: mq.options,
-            icon: "❓",
-          }))
-          setQuestions((prev) => [...prev, ...mcqs])
-          setMcqLoaded(true)
-          setCurrent(NUM_RIASEC_QUESTIONS)
-        } else {
-          setError(response.data.message || "Failed to generate follow-up questions.")
+      if (response.data.stage === "done") {
+        console.log("Quiz completed after answer submission.")
+        setQuizComplete(true)
+      } else {
+        const qData = response.data
+        const questionBase = {
+          stage: qData.stage,
+          number: qData.question_number,
+          totalInStage: qData.total_in_stage,
+          text: qData.question,
+          type: qData.type,
+          trait: qData.trait || null,
+          icon: getStageIcon(qData.stage, qData.trait),
         }
-      } catch (err) {
-        console.error("MCQ Generation Error:", err)
-        setError("Failed to generate follow-up questions. Please try again.")
-      } finally {
-        setLoading(false)
+
+        // Use functional updater to append next question and advance current index
+        setQuestions((prev) => {
+          const idx = prev.length
+          const qWithId = { ...questionBase, id: `q${idx}` }
+          setCurrent(idx)
+          return [...prev, qWithId]
+        })
       }
-    } else if (current < TOTAL_QUESTIONS - 1) {
-      setCurrent((c) => c + 1)
+    } catch (err) {
+      console.error("Error submitting answer:", err)
+      setError("Failed to save your answer. Please try again.")
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -423,52 +435,26 @@ const QuizPage = () => {
   }
 
   const submit = async () => {
-    if (!q) {
-      setError("Question not found. Can't submit.")
-      return
-    }
-    if (!answers[q.id]) {
-      setError("Please select an option before submitting.")
-      focusErrorRef.current?.focus?.()
-      return
-    }
-    setError("")
     setSubmitting(true)
     setShowConfetti(true)
 
     try {
-      // Prepare RIASEC answers (first NUM_RIASEC_QUESTIONS)
-      const riasecAnswers = questions.slice(0, NUM_RIASEC_QUESTIONS).map((question) => ({
-        trait: question.trait,
-        question: question.text,
-        rating: Number(answers[question.id]),
-      }))
-
-      // Prepare MCQ answers (last NUM_MCQ_QUESTIONS)
-      const mcqAnswers = questions.slice(NUM_RIASEC_QUESTIONS).map((question) => ({
-        question: question.text,
-        answer: answers[question.id],
-      }))
-
-      const response = await axios.post(`${API_BASE_URL}/submit`, {
-        answers: riasecAnswers,
-        mcq_answers: mcqAnswers,
-      })
-
-      if (response.data.success) {
-        // Store results in sessionStorage to pass to results page
-        sessionStorage.setItem("quizResults", JSON.stringify(response.data))
+      // Get recommendations
+      const recResponse = await axios.post(`${API_BASE_URL}/recommend`, { session_id: sessionId })
+      console.log("Recommendations Response:", recResponse.data) // Log recommendations for check
+      if (recResponse.data) {
+        // Store results in sessionStorage
+        sessionStorage.setItem("quizResults", JSON.stringify(recResponse.data))
 
         setTimeout(() => {
           navigate("/quiz/results/demo-attempt")
         }, 1200)
       } else {
-        setError("Failed to submit quiz. Please try again.")
-        setShowConfetti(false)
+        throw new Error("No recommendations received")
       }
     } catch (err) {
       console.error("Submit Error:", err)
-      setError("Could not submit quiz. Please check your connection.")
+      setError("Could not generate recommendations. Please check your connection.")
       setShowConfetti(false)
     } finally {
       setSubmitting(false)
@@ -484,19 +470,18 @@ const QuizPage = () => {
 
   const handleStartCall = (callSid) => {
     setCallStatus(`Call initiated! Call SID: ${callSid}. You'll receive a call shortly.`)
-    // Optionally show a toast or update UI with call status
     setTimeout(() => setCallStatus(""), 5000)
   }
 
   /* -------------------------
      Render loading state
   ------------------------- */
-  if (loading) {
+  if (loading && questions.length === 0) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-blue-600" />
-          <p className="text-gray-600">Loading your personalized quiz...</p>
+          <p className="text-gray-600">Starting your personalized quiz...</p>
         </div>
       </div>
     )
@@ -510,18 +495,25 @@ const QuizPage = () => {
       <div className="max-w-7xl mx-auto px-4">
         <div className="grid md:grid-cols-[2fr_1fr] gap-8">
           <main>
+            {/* Disclaimer */}
+            <Alert className="mb-6 bg-yellow-50 border-yellow-200 rounded-xl">
+              <AlertDescription className="text-yellow-800 text-sm">
+                <strong>Important:</strong> For the most accurate career recommendations tailored to your unique profile, please answer all questions honestly and thoughtfully. Your genuine responses will help us provide insights that truly align with your interests, personality, and goals.
+              </AlertDescription>
+            </Alert>
+
             {/* Header */}
             <div className="text-center mb-8">
               <div className="flex items-center justify-center gap-2 mb-4">
                 <Clock className="h-6 w-6 text-blue-600" />
                 <span className="text-sm text-gray-500">
-                  Est. {Math.round(TOTAL_QUESTIONS * 2) || 12} mins
+                  Est. {Math.round(TOTAL_QUESTIONS * 3)} mins
                 </span>
               </div>
 
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">RIASEC Career Assessment</h1>
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">Comprehensive Career Assessment</h1>
               <p className="text-gray-600 mb-4">
-                Answer honestly — this helps us suggest the right career paths and educational streams for you.
+                Share your thoughts openly, rate your interests, and reflect on your personality to discover fitting career paths.
               </p>
 
               {/* Progress and Points */}
@@ -534,19 +526,16 @@ const QuizPage = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap" aria-hidden="true">
-                  {Array.from({ length: TOTAL_QUESTIONS }).map((_, idx) => {
-                    const id = idx < NUM_RIASEC_QUESTIONS ? `q${idx}` : `mcq${idx - NUM_RIASEC_QUESTIONS}`
-                    return (
-                      <motion.div
-                        key={idx}
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ delay: idx * 0.03 }}
-                      >
-                        <StepDot active={!!answers[id]} />
-                      </motion.div>
-                    )
-                  })}
+                  {Array.from({ length: TOTAL_QUESTIONS }).map((_, idx) => (
+                    <motion.div
+                      key={idx}
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ delay: idx * 0.03 }}
+                    >
+                      <StepDot active={!!answers[`q${idx}`]} />
+                    </motion.div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -554,10 +543,9 @@ const QuizPage = () => {
             {/* Question Card */}
             {!q ? (
               <Card className="mb-6 rounded-xl shadow-md p-8 text-center">
-                <h3 className="text-lg font-semibold mb-2">No Valid Questions</h3>
-                <p className="text-gray-600">
-                  This quiz currently does not contain valid questions. Try another assessment.
-                </p>
+                <h3 className="text-lg font-semibold mb-2">No Questions Loaded</h3>
+                <p className="text-gray-600 mb-4">Please refresh the page and try again.</p>
+                <Button onClick={() => window.location.reload()}>Reload Quiz</Button>
               </Card>
             ) : (
               <AnimatePresence mode="wait">
@@ -576,14 +564,26 @@ const QuizPage = () => {
                           {q.icon}
                         </span>
                         <span className="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg">
-                          {q.section} ({current + 1}/{TOTAL_QUESTIONS})
+                          {q.stage.toUpperCase()} ({q.number}/{q.totalInStage})
                         </span>
                       </div>
                       <CardTitle className="text-xl font-bold text-gray-900 leading-tight">{q.text}</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      {q.type === "likert" && (
-                        <div className="flex gap-4 mt-6 justify-center" role="radiogroup" aria-label="Likert scale">
+                      {q.type === "text" && (
+                        <div className="mt-6">
+                          <textarea
+                            value={answers[q.id] || ""}
+                            onChange={(e) => setAnswer(q.id, e.target.value)}
+                            placeholder="Share your thoughts here..."
+                            rows={4}
+                            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                          />
+                        </div>
+                      )}
+
+                      {q.type === "rating" && (
+                        <div className="flex gap-4 mt-6 justify-center" role="radiogroup" aria-label="Rating scale">
                           {[1, 2, 3, 4, 5].map((val) => (
                             <LikertEmoji
                               key={val}
@@ -592,20 +592,11 @@ const QuizPage = () => {
                               onClick={(v) => setAnswer(q.id, v)}
                             />
                           ))}
-                        </div>
-                      )}
-
-                      {q.type === "mcq" && q.options && (
-                        <div className="flex flex-col gap-4 mt-6" role="radiogroup" aria-label="Multiple choice options">
-                          {Object.entries(q.options).map(([letter, text]) => (
-                            <McqOption
-                              key={letter}
-                              letter={letter}
-                              text={text}
-                              selected={answers[q.id] === letter}
-                              onClick={(l) => setAnswer(q.id, l)}
-                            />
-                          ))}
+                          <div className="flex flex-col justify-center text-center text-sm text-gray-500 ml-4">
+                            <span>Strongly Disagree</span>
+                            <span className="text-xs">→</span>
+                            <span>Strongly Agree</span>
+                          </div>
                         </div>
                       )}
                     </CardContent>
@@ -640,22 +631,22 @@ const QuizPage = () => {
                 </Button>
               </motion.div>
 
-              {current === TOTAL_QUESTIONS - 1 ? (
+              {quizComplete ? (
                 <>
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                     <Button
                       onClick={submit}
                       className="bg-gradient-to-r from-green-500 to-emerald-500 text-white hover:from-green-600 hover:to-emerald-600 rounded-2xl px-8 py-3 font-bold shadow-lg flex items-center disabled:opacity-60"
-                      disabled={!q || !answers[q.id] || submitting || loading}
-                      aria-disabled={!q || !answers[q.id] || submitting || loading}
+                      disabled={submitting || loading}
+                      aria-disabled={submitting || loading}
                     >
                       {submitting ? (
                         <>
-                          <Loader2 className="h-5 w-5 mr-2 animate-spin" /> Submitting...
+                          <Loader2 className="h-5 w-5 mr-2 animate-spin" /> Generating Report...
                         </>
                       ) : (
                         <>
-                          <CheckCircle className="h-5 w-5 mr-2" /> Submit Quiz
+                          <CheckCircle className="h-5 w-5 mr-2" /> Get Recommendations
                         </>
                       )}
                     </Button>
@@ -684,8 +675,8 @@ const QuizPage = () => {
                   <Button
                     onClick={next}
                     className="bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:from-blue-600 hover:to-purple-600 rounded-2xl px-8 py-3 font-bold shadow-lg disabled:opacity-60"
-                    disabled={!q || !answers[q.id] || loading}
-                    aria-disabled={!q || !answers[q.id] || loading}
+                    disabled={!q || !validateAnswerValue(q, answers[q.id]) || loading}
+                    aria-disabled={!q || !validateAnswerValue(q, answers[q.id]) || loading}
                   >
                     {loading ? <Loader2 className="h-5 w-5 mr-2 animate-spin" /> : null}
                     Next <ArrowRight className="h-5 w-5 ml-2" />
@@ -757,7 +748,7 @@ const QuizPage = () => {
         <Phone className="h-6 w-6" />
       </motion.button>
 
-      {/* Call Status Toast (optional, simple div) */}
+      {/* Call Status Toast */}
       {callStatus && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
