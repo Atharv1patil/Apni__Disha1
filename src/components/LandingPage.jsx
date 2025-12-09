@@ -1,607 +1,408 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Button } from './ui/button';
-import { Card, CardContent } from './ui/card';
+"use client"
+
+import { useState } from "react"
+import { Link } from "react-router-dom"
+import { motion } from "framer-motion"
+import { Button } from "./ui/button"
+import { Card, CardContent } from "./ui/card"
 import {
   GraduationCap,
   BookOpen,
-  Calendar,
-  MapPin,
-  Star,
-  Target,
-  Lightbulb,
-  Play,
+  Compass,
   CheckCircle,
   ArrowRight,
   Award,
   Users,
   TrendingUp,
-  Shield,
+  Globe,
   ChevronLeft,
-  ChevronRight
-} from 'lucide-react';
-import { quizAPI, collegesAPI } from '../services/api';
-import { contentAPI } from '../services/contentService';
-import { useTranslation } from 'react-i18next';
+  ChevronRight,
+  Shield,
+  Target,
+} from "lucide-react"
+import Footer from "./layout/Footer"
 
 const LandingPage = () => {
-  const { t } = useTranslation();
   const [stats, setStats] = useState({
-    studentsGuided: 0,
-    collegesListed: 0,
-    careerPaths: 0,
-    studyResources: 0
-  });
-  const [featuredQuiz, setFeaturedQuiz] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [currentTestimonial, setCurrentTestimonial] = useState(0);
-  const [currentSlide, setCurrentSlide] = useState(0);
-
-  useEffect(() => {
-    fetchDashboardData();
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
-    }, 4000); // 4 seconds per slide
-    return () => clearInterval(interval);
-  }, []);
-
-  const fetchDashboardData = async () => {
-    try {
-      const [quizzesRes, collegesRes, contentRes] = await Promise.all([
-        quizAPI.getAll(),
-        collegesAPI.getAll(),
-        contentAPI.getAll()
-      ]);
-
-      setStats({
-        studentsGuided: quizzesRes.data.totalAttempts || 10000,
-        collegesListed: collegesRes.data.colleges?.length || 500,
-        careerPaths: 50,
-        studyResources: contentRes.data.content?.length || 1000
-      });
-
-      if (quizzesRes.data.quizzes?.length > 0) {
-        setFeaturedQuiz(quizzesRes.data.quizzes[0]);
-      }
-    } catch (error) {
-      console.error('Error fetching dashboard data:', error);
-      setStats({
-        studentsGuided: 10000,
-        collegesListed: 500,
-        careerPaths: 50,
-        studyResources: 1000
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const heroSlides = [
-    {
-      image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1470&q=80', // student studying
-      title: t('hero.slide1.title'),
-      subtitle: t('hero.slide1.subtitle'),
-    },
-    {
-      image: 'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1470&q=80', // graduation ceremony
-      title: t('hero.slide2.title'),
-      subtitle: t('hero.slide2.subtitle'),
-    },
-    {
-      image: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1470&q=80', // career planning
-      title: t('hero.slide3.title'),
-      subtitle: t('hero.slide3.subtitle'),
-    },
-    {
-      image: 'https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=1470&q=80', // students collaborating
-      title: t('hero.slide4.title'),
-      subtitle: t('hero.slide4.subtitle'),
-    }
-  ];
+    studentsGuided: 10000,
+    collegesListed: 500,
+    careerPaths: 50,
+    studyResources: 1000,
+  })
+  const [loading, setLoading] = useState(false)
+  const [currentTestimonial, setCurrentTestimonial] = useState(0)
 
   const features = [
     {
-      icon: <Target className="h-8 w-8 text-blue-600" />,
-      title: t('features.quiz.title'),
-      description: t('features.quiz.desc'),
+      icon: <Target className="h-8 w-8" />,
+      title: "Aptitude Assessment",
+      description:
+        "Comprehensive career aptitude quiz designed by education experts to identify your strengths and interests.",
     },
     {
-      icon: <MapPin className="h-8 w-8 text-green-600" />,
-      title: t('features.path.title'),
-      description: t('features.path.desc'),
+      icon: <Compass className="h-8 w-8" />,
+      title: "Career Path Guidance",
+      description: "Personalized career pathways based on your profile, stream, and government college availability.",
     },
     {
-      icon: <GraduationCap className="h-8 w-8 text-purple-600" />,
-      title: t('features.colleges.title'),
-      description: t('features.colleges.desc'),
+      icon: <GraduationCap className="h-8 w-8" />,
+      title: "College Directory",
+      description:
+        "Explore 500+ government colleges with detailed information on courses, eligibility, and admissions.",
     },
     {
-      icon: <Calendar className="h-8 w-8 text-orange-600" />,
-      title: t('features.timeline.title'),
-      description: t('features.timeline.desc'),
+      icon: <BookOpen className="h-8 w-8" />,
+      title: "Study Resources",
+      description: "Curated study materials and resources to help you excel in your board exams and competitive exams.",
     },
     {
-      icon: <Lightbulb className="h-8 w-8 text-pink-600" />,
-      title: t('features.guidance.title'),
-      description: t('features.guidance.desc'),
-    }
-  ];
-
-  const journeySteps = [
-    {
-      step: t('journey.quiz'),
-      icon: <Target className="h-6 w-6" />,
-      description: t('journey.quizDesc'),
-      color: "from-blue-500 to-blue-600"
+      icon: <Globe className="h-8 w-8" />,
+      title: "Expert Guidance",
+      description: "AI-powered recommendations and advice from education professionals to guide your journey.",
     },
     {
-      step: t('journey.stream'),
-      icon: <Lightbulb className="h-6 w-6" />,
-      description: t('journey.streamDesc'),
-      color: "from-green-500 to-green-600"
+      icon: <CheckCircle className="h-8 w-8" />,
+      title: "Progress Tracking",
+      description: "Monitor your academic progress and career preparation with personalized timelines.",
     },
-    {
-      step: t('journey.careers'),
-      icon: <TrendingUp className="h-6 w-6" />,
-      description: t('journey.careersDesc'),
-      color: "from-purple-500 to-purple-600"
-    },
-    {
-      step: t('journey.colleges'),
-      icon: <GraduationCap className="h-6 w-6" />,
-      description: t('journey.collegesDesc'),
-      color: "from-orange-500 to-orange-600"
-    },
-    {
-      step: t('journey.timeline'),
-      icon: <Calendar className="h-6 w-6" />,
-      description: t('journey.timelineDesc'),
-      color: "from-pink-500 to-pink-600"
-    }
-  ];
+  ]
 
   const testimonials = [
     {
-      name: t('testimonials.rahul.name'),
-      class: t('testimonials.rahul.class'),
-      text: t('testimonials.rahul.quote'),
+      name: "Rahul Sharma",
+      class: "Class 12 Student",
+      school: "Government Senior Secondary School",
+      text: "This platform helped me choose the right stream and college. The guidance was clear and based on actual career data.",
       rating: 5,
-      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face"
     },
     {
-      name: t('testimonials.ananya.name'),
-      class: t('testimonials.ananya.class'),
-      text: t('testimonials.ananya.quote'),
+      name: "Ananya Patel",
+      class: "Class 10 Student",
+      school: "Central Government School",
+      text: "The aptitude quiz was really helpful. It gave me insights about career options I had never considered.",
       rating: 5,
-      image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face"
     },
     {
-      name: t('testimonials.rohan.name'),
-      class: t('testimonials.rohan.class'),
-      text: t('testimonials.rohan.quote'),
-      rating: 4,
-      image: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=150&h=150&fit=crop&crop=face"
-    },
-    {
-      name: t('testimonials.sneha.name'),
-      class: t('testimonials.sneha.class'),
-      text: t('testimonials.sneha.quote'),
+      name: "Rohan Mehta",
+      class: "Class 11 Student",
+      school: "Government School",
+      text: "Finally a trustworthy platform for career guidance. Recommended by my school counselor!",
       rating: 5,
-      image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&h=150&fit=crop&crop=face"
     },
-    {
-      name: t('testimonials.arjun.name'),
-      class: t('testimonials.arjun.class'),
-      text: t('testimonials.arjun.quote'),
-      rating: 5,
-      image: "https://images.unsplash.com/photo-1603415526960-f7e0328c63b1?w=150&h=150&fit=crop&crop=face"
-    },
-    {
-      name: t('testimonials.priya.name'),
-      class: t('testimonials.priya.class'),
-      text: t('testimonials.priya.quote'),
-      rating: 4,
-      image: "https://images.unsplash.com/photo-1544723795-3fb6469f5b39?w=150&h=150&fit=crop&crop=face"
-    }
-  ];
+  ]
 
   const nextTestimonial = () => {
-    setCurrentTestimonial((prev) => (prev + 1) % testimonials.length);
-  };
+    setCurrentTestimonial((prev) => (prev + 1) % testimonials.length)
+  }
 
   const prevTestimonial = () => {
-    setCurrentTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length);
-  };
-
-  const containerVariants = {
-    hidden: { opacity: 1 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 1
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 1 },
-    visible: {
-      y: 20,
-      opacity: 1,
-      transition: {
-        duration: 1
-      }
-    }
-  };
+    setCurrentTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length)
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 overflow-x-hidden">
+    <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentSlide}
-            initial={{ opacity: 1 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 1 }}
-            transition={{ duration: 1 }}
-            className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: `url(${heroSlides[currentSlide].image})` }}
-          >
-            {/* Dark overlay for text readability */}
-            <div className="absolute inset-0 bg-black bg-opacity-60"></div>
-          </motion.div>
-        </AnimatePresence>
+      <section className="relative pt-20 pb-32 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 overflow-hidden">
+        <div className="absolute inset-0 opacity-5">
+          <div className="absolute top-0 left-0 w-72 h-72 bg-blue-500 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 right-0 w-72 h-72 bg-slate-600 rounded-full blur-3xl"></div>
+        </div>
 
-        {/* Content */}
-        <div className="relative z-10 max-w-4xl px-6 text-center text-white">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={currentSlide}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -30 }}
-              transition={{ duration: 1 }}
-            >
-              <h1 className="text-4xl md:text-6xl font-extrabold drop-shadow-lg mb-6">
-                {heroSlides[currentSlide].title}
-              </h1>
-              <p className="text-xl md:text-2xl max-w-3xl mx-auto drop-shadow-md mb-10">
-                {heroSlides[currentSlide].subtitle}
-              </p>
-              <div className="flex flex-col sm:flex-row gap-6 justify-center">
-                <Link to="/quiz">
-                  <Button size="lg" className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-8 py-4 text-lg rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
-                    <Lightbulb className="mr-2 h-5 w-5" />
-                    {t('buttons.takeQuiz')}
-                  </Button>
-                </Link>
-                <Link to="/colleges">
-                  <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-blue-600 px-8 py-4 text-lg rounded-full backdrop-blur-sm bg-white/10">
-                    <MapPin className="mr-2 h-5 w-5" />
-                    {t('buttons.exploreColleges')}
-                  </Button>
-                </Link>
-              </div>
-            </motion.div>
-          </AnimatePresence>
+        <div className="relative z-10 max-w-6xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="text-center"
+          >
+            <div className="mb-6 inline-block">
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/20 border border-blue-400/40 text-blue-200 text-sm font-medium">
+                <Shield className="h-4 w-4" />
+                Government Career Guidance Initiative
+              </span>
+            </div>
+
+            <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">Your Future Starts Here</h1>
+            <p className="text-xl md:text-2xl text-slate-300 mb-8 max-w-2xl mx-auto leading-relaxed">
+              Discover the right career path with personalized guidance, expert insights, and comprehensive college
+              information.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link to="/login">
+                <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-6 text-lg font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 w-full sm:w-auto">
+                  <GraduationCap className="mr-2 h-5 w-5" />
+                  Start Your Journey
+                </Button>
+              </Link>
+              <Link to="/colleges">
+                <Button
+                  variant="outline"
+                  className="border-2 border-blue-400 text-white hover:bg-blue-500/10 px-8 py-6 text-lg font-semibold rounded-lg backdrop-blur-sm w-full sm:w-auto bg-transparent"
+                >
+                  <Compass className="mr-2 h-5 w-5" />
+                  Explore Colleges
+                </Button>
+              </Link>
+            </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Features Section */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-slate-50">
+        <div className="max-w-6xl mx-auto">
           <motion.div
             className="text-center mb-16"
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-4">
-              {t('features.title')}
-            </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              {t('features.subtitle')}
+            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 mb-4">Comprehensive Career Guidance</h2>
+            <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+              Everything you need to make informed decisions about your education and career
             </p>
           </motion.div>
 
-          <motion.div
-            className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-          >
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {features.map((feature, index) => (
-              <motion.div key={index} variants={itemVariants}>
-                <Card className="text-center hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border-0 bg-gradient-to-br from-white to-gray-50 group">
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Card className="h-full border border-slate-200 hover:border-blue-300 hover:shadow-lg transition-all duration-300 bg-white">
                   <CardContent className="p-8">
-                    <motion.div
-                      className="flex justify-center mb-6"
-                      whileHover={{ scale: 1.1, rotate: 5 }}
-                      transition={{ type: "spring", stiffness: 300 }}
-                    >
-                      <div className="p-4 bg-gradient-to-br from-blue-100 to-purple-100 rounded-full group-hover:shadow-lg transition-shadow">
-                        {feature.icon}
-                      </div>
-                    </motion.div>
-                    <h3 className="text-xl font-semibold text-gray-900 mb-3">
-                      {feature.title}
-                    </h3>
-                    <p className="text-gray-600">
-                      {feature.description}
-                    </p>
-                    <motion.div
-                      className="mt-4 h-1 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                      initial={{ width: 0 }}
-                      whileHover={{ width: "100%" }}
-                    />
+                    <div className="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600 mb-6">
+                      {feature.icon}
+                    </div>
+                    <h3 className="text-xl font-semibold text-slate-900 mb-3">{feature.title}</h3>
+                    <p className="text-slate-600 leading-relaxed">{feature.description}</p>
                   </CardContent>
                 </Card>
               </motion.div>
             ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Journey Map Section */}
-      <section className="py-20 bg-gradient-to-br from-gray-50 to-blue-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            className="text-center mb-16"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-4">
-              {t('journey.title')}
-            </h2>
-            <p className="text-xl text-gray-600">
-              {t('journey.step1.description')}
-            </p>
-          </motion.div>
-
-          <div className="relative">
-            <div className="grid lg:grid-cols-5 gap-9">
-              {journeySteps.map((step, index) => (
-                <motion.div
-                  key={index}
-                  className="text-center relative mt-6"
-                  initial={{ opacity: 0, y: 50 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.2 }}
-                >
-                  <motion.div
-                    className={`w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r ${step.color} flex items-center justify-center text-white shadow-lg`}
-                    whileHover={{ scale: 1.1, rotate: 360 }}
-                    transition={{ duration: 0.5 }}
-                  >
-                    {step.icon}
-                  </motion.div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    {step.step}
-                  </h3>
-                  <p className="text-gray-600 text-sm">
-                    {step.description}
-                  </p>
-                  {index < journeySteps.length - 1 && (
-                    <motion.div
-                      className="hidden lg:block absolute top-5 -right-4 text-purple-400"
-                      initial={{ opacity: 0 }}
-                      whileInView={{ opacity: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: index * 0.2 + 0.5 }}
-                    >
-                      <ArrowRight className="h-6 w-6" />
-                    </motion.div>
-                  )}
-                </motion.div>
-              ))}
-            </div>
           </div>
         </div>
       </section>
 
       {/* Impact Section */}
-      <section className="py-20 bg-gradient-to-r from-blue-600 to-purple-700 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-6xl mx-auto">
           <motion.div
             className="text-center mb-16"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-3xl md:text-5xl font-bold mb-4">
-              {t('whyUs.title')}
-            </h2>
-            <p className="text-xl text-blue-100">
-              {t('impact.subheading')}
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
-            {[
-              { number: `${stats.studentsGuided.toLocaleString()}+`, label: t('stats.studentsGuided'), icon: <Users className="h-8 w-8" /> },
-              { number: `${stats.collegesListed}+`, label: t('stats.collegesListed'), icon: <GraduationCap className="h-8 w-8" /> },
-              { number: `${stats.careerPaths}+`, label: t('stats.careerPaths'), icon: <TrendingUp className="h-8 w-8" /> },
-              { number: `${stats.studyResources}+`, label: t('stats.studyResources'), icon: <BookOpen className="h-8 w-8" /> }
-            ].map((stat, index) => (
-              <motion.div
-                key={index}
-                className="text-center"
-                initial={{ opacity: 0, scale: 0.5 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <div className="flex justify-center mb-4 text-yellow-300">
-                  {stat.icon}
-                </div>
-                <div className="text-3xl md:text-4xl font-bold mb-2">
-                  {loading ? '...' : stat.number}
-                </div>
-                <div className="text-blue-100 font-medium">{stat.label}</div>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Trust Badges */}
-          <motion.div
-            className="flex flex-wrap justify-center gap-8"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <div className="flex items-center bg-white/10 backdrop-blur-sm rounded-full px-6 py-3">
-              <Award className="h-6 w-6 text-yellow-300 mr-3" />
-              <span className="font-semibold">{t('impact.award')}</span>
+            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 mb-4">Trusted by Students Across India</h2>
+          </motion.div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+            {[
+              { number: "10K+", label: "Students Guided", icon: <Users className="h-8 w-8" /> },
+              { number: "500+", label: "Colleges Listed", icon: <GraduationCap className="h-8 w-8" /> },
+              { number: "50+", label: "Career Paths", icon: <TrendingUp className="h-8 w-8" /> },
+              { number: "1K+", label: "Study Resources", icon: <BookOpen className="h-8 w-8" /> },
+            ].map((stat, index) => (
+              <motion.div
+                key={index}
+                className="text-center"
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <div className="flex justify-center mb-4 text-blue-600">{stat.icon}</div>
+                <div className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">{stat.number}</div>
+                <div className="text-slate-600 font-medium">{stat.label}</div>
+              </motion.div>
+            ))}
+          </div>
+
+          <motion.div
+            className="flex flex-wrap justify-center gap-4"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <div className="flex items-center gap-3 bg-blue-50 px-6 py-4 rounded-lg border border-blue-200">
+              <Award className="h-6 w-6 text-blue-600" />
+              <span className="font-semibold text-slate-900">Government Approved</span>
             </div>
-            <div className="flex items-center bg-white/10 backdrop-blur-sm rounded-full px-6 py-3">
-              <Shield className="h-6 w-6 text-green-300 mr-3" />
-              <span className="font-semibold">{t('impact.collaboration')}</span>
+            <div className="flex items-center gap-3 bg-green-50 px-6 py-4 rounded-lg border border-green-200">
+              <Shield className="h-6 w-6 text-green-600" />
+              <span className="font-semibold text-slate-900">Verified Content</span>
             </div>
-            <div className="flex items-center bg-white/10 backdrop-blur-sm rounded-full px-6 py-3">
-              <CheckCircle className="h-6 w-6 text-blue-300 mr-3" />
-              <span className="font-semibold">{t('impact.verified')}</span>
+            <div className="flex items-center gap-3 bg-slate-50 px-6 py-4 rounded-lg border border-slate-200">
+              <CheckCircle className="h-6 w-6 text-slate-600" />
+              <span className="font-semibold text-slate-900">Expert Guidance</span>
             </div>
           </motion.div>
         </div>
       </section>
 
       {/* Testimonials Section */}
-      <section className="py-20 bg-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* <section className="py-24 px-4 sm:px-6 lg:px-8 bg-slate-50">
+        <div className="max-w-4xl mx-auto">
           <motion.div
             className="text-center mb-16"
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-4">
-              {t('testimonials.heading')}
-            </h2>
-            <p className="text-xl text-gray-600">
-              {t('testimonials.subheading')}
-            </p>
+            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 mb-4">Student Success Stories</h2>
+            <p className="text-lg text-slate-600">See how students like you are achieving their career goals</p>
           </motion.div>
 
           <div className="relative">
             <motion.div
               key={currentTestimonial}
-              initial={{ opacity: 0, x: 100 }}
+              initial={{ opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -100 }}
+              exit={{ opacity: 0, x: -50 }}
               transition={{ duration: 0.5 }}
-              className="text-center"
             >
-              <Card className="bg-gradient-to-br from-blue-50 to-purple-50 border-0 shadow-xl">
-                <CardContent className="p-8">
-                  <div className="flex justify-center mb-6">
-                    <img
-                      src={testimonials[currentTestimonial].image}
-                      alt={testimonials[currentTestimonial].name}
-                      className="w-20 h-20 rounded-full object-cover border-4 border-white shadow-lg"
-                    />
-                  </div>
-                  <div className="flex justify-center mb-4">
+              <Card className="bg-white border border-slate-200 shadow-lg">
+                <CardContent className="p-10">
+                  <div className="flex justify-start gap-1 mb-6">
                     {[...Array(testimonials[currentTestimonial].rating)].map((_, i) => (
-                      <Star key={i} className="h-5 w-5 text-yellow-400 fill-current" />
+                      <div key={i} className="text-yellow-400 text-xl">
+                        ★
+                      </div>
                     ))}
                   </div>
-                  <blockquote className="text-lg text-gray-700 mb-6 italic">
+                  <blockquote className="text-lg text-slate-700 mb-8 leading-relaxed">
                     "{testimonials[currentTestimonial].text}"
                   </blockquote>
-                  <div>
-                    <div className="font-semibold text-gray-900 text-lg">{testimonials[currentTestimonial].name}</div>
-                    <div className="text-gray-600">{testimonials[currentTestimonial].class}</div>
+                  <div className="border-t pt-6">
+                    <div className="font-semibold text-slate-900 text-lg">{testimonials[currentTestimonial].name}</div>
+                    <div className="text-slate-600 text-sm">{testimonials[currentTestimonial].class}</div>
+                    <div className="text-slate-500 text-sm">{testimonials[currentTestimonial].school}</div>
                   </div>
                 </CardContent>
               </Card>
             </motion.div>
 
-            <div className="flex justify-center mt-8 space-x-4">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={prevTestimonial}
-                className="rounded-full"
-              >
+            <div className="flex justify-center items-center mt-8 gap-6">
+              <Button variant="outline" size="sm" onClick={prevTestimonial} className="rounded-full bg-transparent">
                 <ChevronLeft className="h-4 w-4" />
               </Button>
-              <div className="flex space-x-2">
+              <div className="flex gap-2">
                 {testimonials.map((_, index) => (
                   <button
                     key={index}
                     onClick={() => setCurrentTestimonial(index)}
-                    className={`mt-2 w-3 h-3 rounded-full transition-colors ${
-                      index === currentTestimonial ? 'bg-blue-600' : 'bg-gray-300'
+                    className={`w-3 h-3 rounded-full transition-colors ${
+                      index === currentTestimonial ? "bg-blue-600" : "bg-slate-300"
                     }`}
                   />
                 ))}
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={nextTestimonial}
-                className="rounded-full"
-              >
+              <Button variant="outline" size="sm" onClick={nextTestimonial} className="rounded-full bg-transparent">
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
           </div>
         </div>
+      </section> */}
+
+      {/* CTA Section */}
+      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-blue-600 to-blue-700">
+        <div className="max-w-4xl mx-auto text-center">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">Ready to Discover Your Career?</h2>
+            <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+              Join thousands of students making informed decisions about their future. Start your free aptitude
+              assessment today.
+            </p>
+            <Link to="/login">
+              <Button className="bg-white text-blue-600 hover:bg-slate-100 px-10 py-6 text-lg font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300">
+                Get Started Now
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </Link>
+          </motion.div>
+        </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-white py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-4 gap-8">
+      {/* <footer className="bg-slate-900 text-slate-300 py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
             <div>
-              <h3 className="text-xl font-bold mb-4">{t('scenarioBuilderTitle')}</h3>
-              <p className="text-gray-400">
-                {t('footer.description')}
+              <h4 className="font-semibold text-white mb-4">About</h4>
+              <p className="text-sm leading-relaxed">
+                Government-backed career guidance platform for students in class 9-12.
               </p>
             </div>
-
             <div>
-              <h4 className="font-semibold mb-4">{t('footer.quickLinks')}</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><Link to="/quiz" className="hover:text-white">{t('footer.careerQuiz')}</Link></li>
-                <li><Link to="/colleges" className="hover:text-white">{t('footer.colleges')}</Link></li>
-                <li><Link to="/content" className="hover:text-white">{t('footer.studyMaterials')}</Link></li>
-                <li><Link to="/timeline" className="hover:text-white">{t('footer.timeline')}</Link></li>
+              <h4 className="font-semibold text-white mb-4">Resources</h4>
+              <ul className="text-sm space-y-2">
+                <li>
+                  <a href="/colleges" className="hover:text-white transition">
+                    Colleges
+                  </a>
+                </li>
+                <li>
+                  <a href="/quiz" className="hover:text-white transition">
+                    Quizzes
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="hover:text-white transition">
+                    Study Materials
+                  </a>
+                </li>
               </ul>
             </div>
-
             <div>
-              <h4 className="font-semibold mb-4">{t('footer.resources')}</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><Link to="/recommendations" className="hover:text-white">{t('footer.recommendations')}</Link></li>
-                <li><Link to="/profile" className="hover:text-white">{t('footer.profile')}</Link></li>
-                <li><Link to="/bookmarks" className="hover:text-white">{t('footer.savedItems')}</Link></li>
+              <h4 className="font-semibold text-white mb-4">Support</h4>
+              <ul className="text-sm space-y-2">
+                <li>
+                  <a href="#" className="hover:text-white transition">
+                    Contact Us
+                  </a>
+                </li>
+                <li>
+                  <a href="/about" className="hover:text-white transition">
+                    About Us
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="hover:text-white transition">
+                    Help Center
+                  </a>
+                </li>
               </ul>
             </div>
-
             <div>
-              <h4 className="font-semibold mb-4">{t('footer.contact')}</h4>
-              <p className="text-gray-400">
-                {t('footer.contactDesc')}
-              </p>
+              <h4 className="font-semibold text-white mb-4">Legal</h4>
+              <ul className="text-sm space-y-2">
+                <li>
+                  <a href="#" className="hover:text-white transition">
+                    Privacy Policy
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="hover:text-white transition">
+                    Terms of Service
+                  </a>
+                </li>
+              </ul>
             </div>
           </div>
-
-          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-            <p>{t('footer.copyright')}</p>
+          <div className="border-t border-slate-700 pt-8 text-center text-sm">
+            <p>&copy; 2025 ApniDisha - Government Career Guidance Initiative. All rights reserved.</p>
           </div>
         </div>
-      </footer>
+      </footer> */}
+      <Footer/>
+      
     </div>
-  );
-};
+  )
+}
 
 export default LandingPage;

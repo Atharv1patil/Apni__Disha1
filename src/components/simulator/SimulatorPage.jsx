@@ -27,11 +27,732 @@ import FlowChartEmbedded from "./FlowChartEmbedded"
 import ShareModule from "./share"
 import SharePdfModule from "./sharePDF"
 import Portal from "@/utils/portal"
+import exportSummary from "./exportSummary"
 
 /* -----------------------
    INTEGRATED COLLEGE DATA (with source links)
    ----------------------- */
 const INTEGRATED_COLLEGE_DATA = [
+  {
+    name: "Ramdeobaba University (RBU), Nagpur",
+    location: "Nagpur, Maharashtra",
+    type: "Private",
+    source: "https://www.rknec.edu/placements/, https://collegedunia.com/college/15096-ramdeobaba-university-rbu-nagpur/placement",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 850,
+      overallPlacementRate: 90
+    },
+    courses: [
+      {
+        name: "B.Tech in Computer Science Engineering",
+        shortName: "BTECH CSE",
+        duration: "4 years",
+        fees: 1285000,
+        avgPackage: 980000,
+        placementRate: 92,
+        growthRate: 0.102,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "B.Tech in Electronics & Computer Science",
+        shortName: "BTECH ECS",
+        duration: "4 years",
+        fees: 916000,
+        avgPackage: 660000,
+        placementRate: 88,
+        growthRate: 0.102,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "B.Tech in Mechanical Engineering",
+        shortName: "BTECH ME",
+        duration: "4 years",
+        fees: 916000,
+        avgPackage: 610000,
+        placementRate: 75,
+        growthRate: 0.102,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "MBA (Master of Business Administration)",
+        shortName: "MBA",
+        duration: "2 years",
+        fees: 570000,
+        avgPackage: 650000,
+        placementRate: 85,
+        growthRate: 0.095,
+        discountRate: 0.08,
+        careerYears: 28,
+        stream: "Commerce"
+      }
+    ]
+  },
+  {
+    name: "Government College of Engineering, Nagpur (GCOEN)",
+    location: "Nagpur, Maharashtra",
+    type: "Government",
+    source: "https://collegedunia.com/college/58789-government-college-of-engineering-gcoen-nagpur, https://gcoen.ac.in",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 280,
+      overallPlacementRate: 82
+    },
+    courses: [
+      {
+        name: "B.Tech in Computer Science Engineering",
+        shortName: "BTECH CSE",
+        duration: "4 years",
+        fees: 110000,
+        avgPackage: 720000,
+        placementRate: 85,
+        growthRate: 0.102,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "B.Tech in Civil Engineering",
+        shortName: "BTECH CE",
+        duration: "4 years",
+        fees: 110000,
+        avgPackage: 480000,
+        placementRate: 70,
+        growthRate: 0.095,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "B.Tech in Electrical Engineering",
+        shortName: "BTECH EE",
+        duration: "4 years",
+        fees: 110000,
+        avgPackage: 520000,
+        placementRate: 75,
+        growthRate: 0.098,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      }
+    ]
+  },
+  {
+    name: "IIM Nagpur (Indian Institute of Management)",
+    location: "Nagpur, Maharashtra",
+    type: "Government",
+    source: "https://www.shiksha.com/college/iim-nagpur-indian-institute-of-management-47711/placement, https://collegedunia.com/university/55137-indian-institute-of-management-iimn-nagpur/placement",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 238,
+      overallPlacementRate: 100
+    },
+    courses: [
+      {
+        name: "MBA (Master of Business Administration)",
+        shortName: "MBA",
+        duration: "2 years",
+        fees: 1975000,
+        avgPackage: 1807000,
+        placementRate: 100,
+        growthRate: 0.095,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Commerce"
+      }
+    ]
+  },
+  {
+    name: "Institute of Management Technology (IMT), Nagpur",
+    location: "Nagpur, Maharashtra",
+    type: "Private",
+    source: "https://www.linkedin.com/pulse/best-mba-colleges-nagpur-fees-admission-courses-placements-atkuf, https://mba.hitbullseye.com/info/mba-colleges-in-nagpur.php",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 180,
+      overallPlacementRate: 95
+    },
+    courses: [
+      {
+        name: "MBA (Master of Business Administration)",
+        shortName: "MBA",
+        duration: "2 years",
+        fees: 1450000,
+        avgPackage: 1325000,
+        placementRate: 95,
+        growthRate: 0.095,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Commerce"
+      }
+    ]
+  },
+  {
+    name: "Priyadarshini College of Engineering (PCE), Nagpur",
+    location: "Nagpur, Maharashtra",
+    type: "Private",
+    source: "https://collegedunia.com/engineering/nagpur-colleges, https://www.shiksha.com/engineering/colleges/b-tech-colleges-nagpur",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 320,
+      overallPlacementRate: 75
+    },
+    courses: [
+      {
+        name: "B.Tech in Computer Science Engineering",
+        shortName: "BTECH CSE",
+        duration: "4 years",
+        fees: 511000,
+        avgPackage: 520000,
+        placementRate: 78,
+        growthRate: 0.102,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "B.Tech in Information Technology",
+        shortName: "BTECH IT",
+        duration: "4 years",
+        fees: 511000,
+        avgPackage: 490000,
+        placementRate: 75,
+        growthRate: 0.102,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "B.Tech in Electronics & Communication Engineering",
+        shortName: "BTECH ECE",
+        duration: "4 years",
+        fees: 511000,
+        avgPackage: 450000,
+        placementRate: 72,
+        growthRate: 0.098,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      }
+    ]
+  },
+  {
+    name: "St. Vincent Pallotti College of Engineering and Technology (SVPCET), Nagpur",
+    location: "Nagpur, Maharashtra",
+    type: "Private",
+    source: "https://collegedunia.com/engineering/nagpur-colleges, https://www.shiksha.com/engineering/colleges/b-tech-colleges-nagpur",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 280,
+      overallPlacementRate: 72
+    },
+    courses: [
+      {
+        name: "B.Tech in Computer Science Engineering",
+        shortName: "BTECH CSE",
+        duration: "4 years",
+        fees: 457000,
+        avgPackage: 450000,
+        placementRate: 75,
+        growthRate: 0.102,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "B.Tech in Mechanical Engineering",
+        shortName: "BTECH ME",
+        duration: "4 years",
+        fees: 457000,
+        avgPackage: 380000,
+        placementRate: 68,
+        growthRate: 0.095,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      }
+    ]
+  },
+  {
+    name: "SB Jain Institute of Technology, Management & Research (SBJITMR), Nagpur",
+    location: "Nagpur, Maharashtra",
+    type: "Private",
+    source: "https://collegedunia.com/engineering/nagpur-colleges",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 245,
+      overallPlacementRate: 70
+    },
+    courses: [
+      {
+        name: "B.Tech in Computer Science Engineering",
+        shortName: "BTECH CSE",
+        duration: "4 years",
+        fees: 454000,
+        avgPackage: 420000,
+        placementRate: 72,
+        growthRate: 0.102,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "B.Tech in Electronics & Telecommunication Engineering",
+        shortName: "BTECH ETC",
+        duration: "4 years",
+        fees: 454000,
+        avgPackage: 380000,
+        placementRate: 68,
+        growthRate: 0.098,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      }
+    ]
+  },
+  {
+    name: "Cummins College of Engineering for Women, Nagpur",
+    location: "Nagpur, Maharashtra",
+    type: "Private",
+    source: "https://collegedunia.com/engineering/nagpur-colleges",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 175,
+      overallPlacementRate: 78
+    },
+    courses: [
+      {
+        name: "B.Tech in Computer Science Engineering",
+        shortName: "BTECH CSE",
+        duration: "4 years",
+        fees: 502000,
+        avgPackage: 580000,
+        placementRate: 82,
+        growthRate: 0.102,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "B.Tech in Information Technology",
+        shortName: "BTECH IT",
+        duration: "4 years",
+        fees: 502000,
+        avgPackage: 550000,
+        placementRate: 78,
+        growthRate: 0.102,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      }
+    ]
+  },
+  {
+    name: "KDK College of Engineering, Nagpur",
+    location: "Nagpur, Maharashtra",
+    type: "Private",
+    source: "https://collegedunia.com/engineering/nagpur-colleges",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 210,
+      overallPlacementRate: 68
+    },
+    courses: [
+      {
+        name: "B.Tech in Computer Science Engineering",
+        shortName: "BTECH CSE",
+        duration: "4 years",
+        fees: 440000,
+        avgPackage: 410000,
+        placementRate: 70,
+        growthRate: 0.102,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "B.Tech in Civil Engineering",
+        shortName: "BTECH CE",
+        duration: "4 years",
+        fees: 440000,
+        avgPackage: 360000,
+        placementRate: 65,
+        growthRate: 0.095,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      }
+    ]
+  },
+  {
+    name: "GH Raisoni College of Engineering and Management (GHRCEM), Nagpur",
+    location: "Nagpur, Maharashtra",
+    type: "Private",
+    source: "https://collegedunia.com/engineering/nagpur-colleges",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 480,
+      overallPlacementRate: 82
+    },
+    courses: [
+      {
+        name: "B.Tech in Computer Science Engineering",
+        shortName: "BTECH CSE",
+        duration: "4 years",
+        fees: 555000,
+        avgPackage: 540000,
+        placementRate: 85,
+        growthRate: 0.102,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "B.Tech in Artificial Intelligence & Data Science",
+        shortName: "BTECH AI-DS",
+        duration: "4 years",
+        fees: 555000,
+        avgPackage: 620000,
+        placementRate: 83,
+        growthRate: 0.105,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      }
+    ]
+  },
+  {
+    name: "Datta Meghe College of Engineering (DMCE), Nagpur",
+    location: "Nagpur, Maharashtra",
+    type: "Private",
+    source: "https://collegedunia.com/engineering/nagpur-colleges",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 195,
+      overallPlacementRate: 65
+    },
+    courses: [
+      {
+        name: "B.Tech in Computer Science Engineering",
+        shortName: "BTECH CSE",
+        duration: "4 years",
+        fees: 480000,
+        avgPackage: 450000,
+        placementRate: 68,
+        growthRate: 0.102,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "B.Tech in Electronics Engineering",
+        shortName: "BTECH EE",
+        duration: "4 years",
+        fees: 480000,
+        avgPackage: 400000,
+        placementRate: 62,
+        growthRate: 0.098,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      }
+    ]
+  },
+  {
+    name: "Rashtrasant Tukadoji Maharaj Nagpur University (RTMNU) - Pharmacy Department",
+    location: "Nagpur, Maharashtra",
+    type: "Government",
+    source: "https://www.shiksha.com/medicine-health-sciences/pharmacy/ranking/top-pharmacy-colleges-in-nagpur/117-2-0-156-0, https://pharmacy.careers360.com/colleges/list-of-pharmacy-colleges-in-nagpur",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 85,
+      overallPlacementRate: 75
+    },
+    courses: [
+      {
+        name: "Bachelor of Pharmacy (B.Pharm)",
+        shortName: "BPHARM",
+        duration: "4 years",
+        fees: 134000,
+        avgPackage: 350000,
+        placementRate: 75,
+        growthRate: 0.085,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "Master of Pharmacy (M.Pharm)",
+        shortName: "MPHARM",
+        duration: "2 years",
+        fees: 80000,
+        avgPackage: 480000,
+        placementRate: 78,
+        growthRate: 0.085,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      }
+    ]
+  },
+  {
+    name: "Smt. Kishoritai Bhoyar College of Pharmacy, Nagpur",
+    location: "Nagpur, Maharashtra",
+    type: "Private",
+    source: "https://pharmacy.careers360.com/colleges/list-of-pharmacy-colleges-in-nagpur, https://skb.edu.in",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 65,
+      overallPlacementRate: 70
+    },
+    courses: [
+      {
+        name: "Bachelor of Pharmacy (B.Pharm)",
+        shortName: "BPHARM",
+        duration: "4 years",
+        fees: 320000,
+        avgPackage: 320000,
+        placementRate: 70,
+        growthRate: 0.085,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "Diploma in Pharmacy (D.Pharm)",
+        shortName: "DPHARM",
+        duration: "2 years",
+        fees: 140000,
+        avgPackage: 250000,
+        placementRate: 65,
+        growthRate: 0.08,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      }
+    ]
+  },
+  {
+    name: "Anuradha Pharmacy College, Nagpur",
+    location: "Nagpur, Maharashtra",
+    type: "Private",
+    source: "https://pharmacy.careers360.com/colleges/list-of-pharmacy-colleges-in-nagpur",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 55,
+      overallPlacementRate: 68
+    },
+    courses: [
+      {
+        name: "Bachelor of Pharmacy (B.Pharm)",
+        shortName: "BPHARM",
+        duration: "4 years",
+        fees: 280000,
+        avgPackage: 310000,
+        placementRate: 68,
+        growthRate: 0.085,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      }
+    ]
+  },
+  {
+    name: "G.S. College of Commerce and Economics, Nagpur",
+    location: "Nagpur, Maharashtra",
+    type: "Government",
+    source: "https://www.linkedin.com/pulse/best-mba-colleges-nagpur-fees-admission-courses-placements-atkuf",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 120,
+      overallPlacementRate: 100
+    },
+    courses: [
+      {
+        name: "MBA (Master of Business Administration)",
+        shortName: "MBA",
+        duration: "2 years",
+        fees: 180000,
+        avgPackage: 625000,
+        placementRate: 100,
+        growthRate: 0.095,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Commerce"
+      },
+      {
+        name: "M.Com (Master of Commerce)",
+        shortName: "MCOM",
+        duration: "2 years",
+        fees: 45000,
+        avgPackage: 380000,
+        placementRate: 75,
+        growthRate: 0.09,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Commerce"
+      }
+    ]
+  },
+  {
+    name: "Shri Ramdeobaba College of Pharmacy, Nagpur",
+    location: "Nagpur, Maharashtra",
+    type: "Private",
+    source: "https://pharmacy.careers360.com/colleges/list-of-pharmacy-colleges-in-nagpur",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 72,
+      overallPlacementRate: 78
+    },
+    courses: [
+      {
+        name: "Bachelor of Pharmacy (B.Pharm)",
+        shortName: "BPHARM",
+        duration: "4 years",
+        fees: 360000,
+        avgPackage: 380000,
+        placementRate: 78,
+        growthRate: 0.085,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      }
+    ]
+  },
+  {
+    name: "Priyadarshini J.L. College of Pharmacy, Nagpur",
+    location: "Nagpur, Maharashtra",
+    type: "Private",
+    source: "https://pharmacy.careers360.com/colleges/list-of-pharmacy-colleges-in-nagpur",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 60,
+      overallPlacementRate: 72
+    },
+    courses: [
+      {
+        name: "Bachelor of Pharmacy (B.Pharm)",
+        shortName: "BPHARM",
+        duration: "4 years",
+        fees: 340000,
+        avgPackage: 340000,
+        placementRate: 72,
+        growthRate: 0.085,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "Diploma in Pharmacy (D.Pharm)",
+        shortName: "DPHARM",
+        duration: "2 years",
+        fees: 150000,
+        avgPackage: 260000,
+        placementRate: 68,
+        growthRate: 0.08,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      }
+    ]
+  },
+  {
+    name: "Laxminarayan Institute of Technology (LIT), Nagpur",
+    location: "Nagpur, Maharashtra",
+    type: "Government",
+    source: "https://collegedunia.com/engineering/nagpur-colleges",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 95,
+      overallPlacementRate: 70
+    },
+    courses: [
+      {
+        name: "B.Tech in Computer Science Engineering",
+        shortName: "BTECH CSE",
+        duration: "4 years",
+        fees: 460000,
+        avgPackage: 520000,
+        placementRate: 75,
+        growthRate: 0.102,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "B.Tech in Information Technology",
+        shortName: "BTECH IT",
+        duration: "4 years",
+        fees: 460000,
+        avgPackage: 490000,
+        placementRate: 70,
+        growthRate: 0.102,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      }
+    ]
+  },
+  {
+    name: "Tulsiramji Gaikwad-Patil College of Engineering & Technology (TGPCET), Nagpur",
+    location: "Nagpur, Maharashtra",
+    type: "Private",
+    source: "https://collegedunia.com/engineering/nagpur-colleges",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 290,
+      overallPlacementRate: 68
+    },
+    courses: [
+      {
+        name: "B.Tech in Computer Science Engineering",
+        shortName: "BTECH CSE",
+        duration: "4 years",
+        fees: 412000,
+        avgPackage: 440000,
+        placementRate: 70,
+        growthRate: 0.102,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "B.Tech in Mechanical Engineering",
+        shortName: "BTECH ME",
+        duration: "4 years",
+        fees: 412000,
+        avgPackage: 380000,
+        placementRate: 65,
+        growthRate: 0.095,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      }
+    ]
+  },
+  {
+    name: "Wainganga College of Engineering and Management (WCEM), Nagpur",
+    location: "Nagpur, Maharashtra",
+    type: "Private",
+    source: "https://collegedunia.com/engineering/nagpur-colleges",
+    overallPlacementStats: {
+      avgStudentsPlacedPerYear: 185,
+      overallPlacementRate: 62
+    },
+    courses: [
+      {
+        name: "B.Tech in Computer Science Engineering",
+        shortName: "BTECH CSE",
+        duration: "4 years",
+        fees: 360000,
+        avgPackage: 400000,
+        placementRate: 65,
+        growthRate: 0.102,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      },
+      {
+        name: "B.Tech in Electronics & Telecommunication Engineering",
+        shortName: "BTECH ETC",
+        duration: "4 years",
+        fees: 360000,
+        avgPackage: 370000,
+        placementRate: 60,
+        growthRate: 0.098,
+        discountRate: 0.08,
+        careerYears: 30,
+        stream: "Science"
+      }
+    ]
+  },
   {
     name: "Visvesvaraya National Institute of Technology, Nagpur",
     location: "Nagpur, Maharashtra",
@@ -403,7 +1124,7 @@ const STREAMS = [
   { id: "arts", label: "Arts" },
   { id: "science", label: "Science" },
   { id: "commerce", label: "Commerce" },
-  { id: "vocational", label: "Vocational" },
+  // { id: "vocational", label: "Vocational" },
 ]
 
 const COLLEGE_TYPES = [
@@ -456,9 +1177,13 @@ function getTypeDefaults(college) {
   return TYPE_DEFAULTS[key] || { timeToValue: 6, scholarshipOdds: 0.2 }
 }
 
-const getLabel = (item) => {
+const getLabel = (item, lang = 'en') => {
   if (!item) return ""
-  return item.label ?? item.name ?? ""
+  if (typeof item === 'string') return item
+  if (item.label && typeof item.label === 'object') {
+    return item.label[lang] || item.label.en || item.label.hi || Object.values(item.label)[0] || ""
+  }
+  return item.label || item.name || item.id || ""
 }
 
 const currency = (x) => `₹${Number(x || 0).toLocaleString("en-IN")}`
@@ -591,7 +1316,7 @@ const generateNarrative = (scenario) => {
   const courseData = getCourseDataForCollege(scenario.college, scenario.course)
   const courseName = courseData?.name || scenario.course
 
-  return `You've selected ${streamLabel} stream with ${courseName} at ${scenario.college}. Your total investment will be around ${currency(scenario.totalFees || scenario.totalCost || 0)}${scenario.scholarship ? ` (${currency(scenario.totalCost)} after scholarship)` : ""}. Your expected return on investment is ${scenario.roi?.toFixed(1)}%. You have a ${((scenario.employmentProb || 0) * 100).toFixed(0)}% employment probability with a starting salary of ${currency(scenario.startingSalary)}. On average, it takes about ${scenario.timeToValue || 6} months to reach value. This path offers strong career prospects with quality returns on your educational investment.`
+  return `You've selected ${streamLabel} stream with ${courseName} at ${scenario.college}. Your total investment will be around ${currency(scenario.totalFees || scenario.totalCost || 0)}${scenario.scholarship ? ` (${currency(scenario.totalCost)} after scholarship)` : ""}. Your expected return on investment is ${scenario.roi?.toFixed(1)}%. You have a ${((scenario.employmentProb || 0)).toFixed(0)}% employment probability with a starting salary of ${currency(scenario.startingSalary)}. On average, it takes about ${scenario.timeToValue || 6} years to reach value. This path offers strong career prospects with quality returns on your educational investment.`
 }
 
 const createEmptyScenario = (id, name) => ({
@@ -688,13 +1413,13 @@ export default function SimulatorPage() {
     [scenarios],
   )
 
-  const badges = useMemo(() => {
-    const out = []
-    if (totalPoints >= 50) out.push("Career Pro")
-    if (totalPoints >= 30) out.push("Explorer")
-    if (totalPoints >= 10) out.push("Beginner")
-    return out
-  }, [totalPoints])
+  // const badges = useMemo(() => {
+  //   const out = []
+  //   if (totalPoints >= 50) out.push("Career Pro")
+  //   if (totalPoints >= 30) out.push("Explorer")
+  //   if (totalPoints >= 10) out.push("Beginner")
+  //   return out
+  // }, [totalPoints])
 
   const saveActiveChanges = () => {
     const updated = [...scenarios]
@@ -747,16 +1472,41 @@ export default function SimulatorPage() {
   }
 
   const playTts = (text) => {
-    if (!synthRef.current) return
+    if (!text || !synthRef.current) {
+      alert("Speech not supported in your browser")
+      return
+    }
+
+    // Cancel any ongoing speech
+    synthRef.current.cancel()
+
     const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang = "en-IN"
     utterance.rate = 0.9
+    utterance.pitch = 1
+    utterance.volume = 1
+
+    utterance.onstart = () => {
+      setIsSpeaking(true)
+      setIsPaused(false)
+    }
+
+    utterance.onend = () => {
+      setIsSpeaking(false)
+      setIsPaused(false)
+    }
+
+    utterance.onerror = () => {
+      setIsSpeaking(false)
+      alert("Speech failed. Try again.")
+    }
+
     synthRef.current.speak(utterance)
-    setIsSpeaking(true)
-    utterance.onend = () => setIsSpeaking(false)
   }
 
   const handlePauseTts = () => {
-    if (!synthRef.current) return
+    if (!synthRef.current || !isSpeaking) return
+
     if (isPaused) {
       synthRef.current.resume()
       setIsPaused(false)
@@ -772,20 +1522,25 @@ export default function SimulatorPage() {
     setIsSpeaking(false)
     setIsPaused(false)
   }
-
-  const handleExportSummary = async () => {
-    if (!isSelectionComplete) return
-    const narrativeText = generateNarrative({ stream, course, collegeType, college, ...currentMetrics })
-    const blob = new Blob([narrativeText], { type: "text/plain;charset=utf-8" })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = "career-summary.txt"
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    URL.revokeObjectURL(url)
+ const handleExportSummary = async () => {
+  if (!isSelectionComplete) {
+    alert("Please complete your selection first!")
+    return
   }
+
+  try {
+    await exportSummary({
+      scenarios: scenarios.filter(s => s.college), // Only completed ones
+      STREAMS,
+      getLabel,
+      currency,
+      t: (key) => key,
+    })
+  } catch (err) {
+    console.error("Export failed:", err)
+    alert("Export failed. Please try again.")
+  }
+}
 
   const handleShareSummary = () => {
     if (!isSelectionComplete) return
@@ -888,13 +1643,13 @@ export default function SimulatorPage() {
               <div className="text-sm opacity-80">Total Scenarios</div>
               <div className="text-2xl md:text-3xl font-extrabold">{scenarios.length}</div>
             </div>
-            <div className="bg-white bg-opacity-20 rounded-xl px-5 py-3 flex items-center gap-4">
+            {/* <div className="bg-white bg-opacity-20 rounded-xl px-5 py-3 flex items-center gap-4">
               <Target className="w-7 h-7 text-white" aria-hidden="true" />
               <div>
                 <div className="text-xs opacity-80">Points</div>
                 <div className="font-semibold">{totalPoints}</div>
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
       </header>
@@ -1177,30 +1932,30 @@ export default function SimulatorPage() {
                     {isSelectionComplete ? currency(currentMetrics.totalFees) : "-"}
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                {/* <div className="flex items-center gap-2">
                   <IndianRupee className="w-4 h-4 text-gray-400" aria-hidden="true" />
                   <span className="text-gray-500">After Scholarship:</span>
                   <span className="ml-auto font-semibold">
                     {isSelectionComplete ? currency(currentMetrics.totalCost) : "-"}
                   </span>
-                </div>
+                </div> */}
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-gray-400" aria-hidden="true" />
                   <span className="text-gray-500">Time to Value:</span>
                   <span className="ml-auto font-semibold">
-                    {isSelectionComplete ? `${currentMetrics.timeToValue} months` : "-"}
+                    {isSelectionComplete ? `${currentMetrics.timeToValue} Years` : "-"}
                   </span>
                 </div>
                 <div>
                   <span className="text-gray-500">Career Years:</span>
                   <span className="ml-2 font-semibold">{isSelectionComplete ? currentMetrics.careerYears : "-"}</span>
                 </div>
-                <div className="col-span-2">
+                {/* <div className="col-span-2">
                   <span className="text-gray-500">Scholarship Odds:</span>
                   <span className="ml-2 font-semibold">
                     {isSelectionComplete && scholarship ? `${(currentMetrics.scholarshipOdds * 100).toFixed(0)}%` : "-"}
                   </span>
-                </div>
+                </div> */}
               </div>
             </div>
 
@@ -1263,13 +2018,13 @@ export default function SimulatorPage() {
               </div>
 
               <button
-                onClick={handleExportSummary}
-                disabled={!isSelectionComplete}
-                className="w-full flex items-center justify-center gap-2 border-2 border-indigo-600 text-indigo-600 py-3 rounded-lg font-semibold hover:bg-indigo-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
-                aria-label="Export career summary as text file"
-              >
-                <Download className="w-4 h-4" aria-hidden="true" /> Export Summary
-              </button>
+  onClick={handleExportSummary}
+  disabled={!isSelectionComplete}
+  className="w-full flex items-center justify-center gap-2 border-2 border-indigo-600 text-indigo-600 py-3 rounded-lg font-semibold hover:bg-indigo-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+>
+  <Download className="w-6 h-6" />
+  Export Full PDF Report
+</button>
 
               <button
                 onClick={handleShareSummary}
@@ -1283,14 +2038,7 @@ export default function SimulatorPage() {
           </div>
 
           {/* FlowChart */}
-          <div className="mt-6">
-            <ReactFlowProvider>
-              <FlowChartEmbedded
-                onExpand={() => setShowFullChart(true)}
-                active={{ stream, course, collegeType, college, ...currentMetrics }}
-              />
-            </ReactFlowProvider>
-          </div>
+          
         </section>
 
         {/* RIGHT SIDEBAR: Scenarios List */}
@@ -1346,25 +2094,6 @@ export default function SimulatorPage() {
               ))}
             </nav>
 
-            {/* Badges */}
-            {/* <div className="mt-6">
-              <h3 className="text-sm font-semibold mb-2 text-indigo-700">Badges</h3>
-              <div className="flex flex-wrap gap-2">
-                {badges.length === 0 ? (
-                  <span className="text-indigo-400 italic text-sm">No badges yet</span>
-                ) : (
-                  badges.map((b) => (
-                    <span
-                      key={b}
-                      className="inline-flex items-center bg-gradient-to-r from-pink-500 to-yellow-400 text-white px-3 py-1 rounded-full text-xs font-semibold shadow-sm"
-                    >
-                      {b}
-                    </span>
-                  ))
-                )}
-              </div>
-            </div> */}
-
             {/* Quick Share */}
             <button
               onClick={() => {
@@ -1381,6 +2110,15 @@ export default function SimulatorPage() {
             >
               Share
             </button>
+          </div>
+          <div className="bg-white rounded-3xl p-6 shadow-xl border border-indigo-100 mt-4">
+            <div className="text-lg font-semibold mb-4 text-indigo-700">Explore Other Possible Careers</div>
+            <ReactFlowProvider>
+              <FlowChartEmbedded
+                onExpand={() => setShowFullChart(true)}
+                active={{ stream, course, collegeType, college, ...currentMetrics }}
+              />
+            </ReactFlowProvider>
           </div>
         </aside>
       </main>

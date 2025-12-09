@@ -22,25 +22,25 @@ const Footer = () => {
       { name: 'Colleges', href: '/colleges' }
     ],
     resources: [
-      { name: 'Timeline', href: '/timeline' },
+      { name: 'Timeline', href: '#' },
       { name: 'Content Hub', href: '/content' },
-      { name: 'Career Guide', href: '/career-graph' },
-      { name: 'Scholarships', href: '/content?category=scholarships' }
+      
+      // { name: 'Scholarships', href: '/content?category=scholarships' }
     ],
     support: [
       { name: 'Help Center', href: '/help' },
-      { name: 'Contact Us', href: '/contact' },
+      { name: 'About Us', href: '/about' },
       { name: 'FAQ', href: '/faq' },
       { name: 'Privacy Policy', href: '/privacy' }
     ]
   };
 
-  const socialLinks = [
-    { name: 'Facebook', icon: Facebook, href: '#' },
-    { name: 'Twitter', icon: Twitter, href: '#' },
-    { name: 'Instagram', icon: Instagram, href: '#' },
-    { name: 'LinkedIn', icon: Linkedin, href: '#' }
-  ];
+  // const socialLinks = [
+  //   { name: 'Facebook', icon: Facebook, href: '#' },
+  //   { name: 'Twitter', icon: Twitter, href: '#' },
+  //   { name: 'Instagram', icon: Instagram, href: '#' },
+  //   { name: 'LinkedIn', icon: Linkedin, href: '#' }
+  // ];
 
   return (
     <footer className="bg-gray-900 text-white">
@@ -133,7 +133,7 @@ const Footer = () => {
             </ul>
 
             {/* Social Links */}
-            <div>
+            {/* <div>
               <h5 className="text-sm font-medium mb-3 text-white">Follow Us</h5>
               <div className="flex space-x-3">
                 {socialLinks.map((social) => {
@@ -150,7 +150,7 @@ const Footer = () => {
                   );
                 })}
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

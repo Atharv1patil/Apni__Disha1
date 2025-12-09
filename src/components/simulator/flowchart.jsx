@@ -397,14 +397,14 @@ const toggleCollapse = useCallback((nodeId) => {
     bg-gradient-to-b from-indigo-50 to-indigo-100 rounded-2xl shadow-inner overflow-hidden relative`}
  
 >
-      {isFullScreen && (
+      {/* {isFullScreen && (
         <button
           onClick={onCloseFullScreen}
           className="absolute top-4 right-4 z-50 p-2 bg-white rounded-full shadow-lg hover:bg-gray-100"
         >
           <X className="w-6 h-6" />
         </button>
-      )}
+      )} */}
 
       <div className="w-full h-full">
         

@@ -423,13 +423,13 @@ useEffect(() => {
         Dashboard
       </h1>
       <div className="flex items-center gap-3">
-        <Button
+        {/* <Button
           onClick={() => navigate("/timeline/subscribed-events")}
           className="bg-white/90 backdrop-blur-md text-indigo-700 font-semibold hover:bg-white shadow-lg px-6 py-2 rounded-xl transition-shadow"
           size="sm"
         >
           My Events
-        </Button>
+        </Button> */}
         <Button
           onClick={() => setEditing(true)}
           className="bg-white text-pink-600 hover:bg-pink-50 shadow-lg px-6 py-2 rounded-xl font-semibold"

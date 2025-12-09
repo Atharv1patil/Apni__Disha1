@@ -506,9 +506,9 @@ const QuizPage = () => {
             <div className="text-center mb-8">
               <div className="flex items-center justify-center gap-2 mb-4">
                 <Clock className="h-6 w-6 text-blue-600" />
-                <span className="text-sm text-gray-500">
+                {/* <span className="text-sm text-gray-500">
                   Est. {Math.round(TOTAL_QUESTIONS * 3)} mins
-                </span>
+                </span> */}
               </div>
 
               <h1 className="text-2xl font-bold text-gray-900 mb-2">Comprehensive Career Assessment</h1>
@@ -593,9 +593,9 @@ const QuizPage = () => {
                             />
                           ))}
                           <div className="flex flex-col justify-center text-center text-sm text-gray-500 ml-4">
-                            <span>Strongly Disagree</span>
-                            <span className="text-xs">→</span>
-                            <span>Strongly Agree</span>
+                            {/* <span>Strongly Disagree</span> */}
+                            {/* <span className="text-xs">→</span> */}
+                            {/* <span>Strongly Agree</span> */}
                           </div>
                         </div>
                       )}

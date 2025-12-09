@@ -11,6 +11,8 @@ import QuizPage from "./components/quiz/QuizPage";
 import QuizResults from "./components/quiz/QuizResults";
 import QuizList from "./components/quiz/QuizList";
 
+import AboutUs from "./components/AboutUs";
+import HomePage from "./components/Home";
 import ModernRecommendationsPage from "./components/recommendations/ModernRecommendationsPage";
 import ModernCollegeDirectory from "./components/colleges/ModernCollegeDirectory";
 import CollegeDetail from "./components/colleges/CollegeDetail";
@@ -37,6 +39,7 @@ import { LanguageProvider } from "./components/context/LanguageContext";
 import ClerkProtectedRoute from "./components/auth/ClerkProtectedRoute";
 import ClerkEventsRedirect from "./clerk-events";
 import Roadmap from "./components/roadmap/Roadmap";
+import { SignedIn, SignedOut } from "@clerk/clerk-react";
 
 const NotFound = () => (
   <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -81,9 +84,18 @@ const appRouter = createBrowserRouter([
   {
     path: "/",
     element: (
-      <ModernLayout>
-        <LandingPage />
-      </ModernLayout>
+      <>
+        <SignedIn>
+          <ModernLayout>
+            <HomePage />
+          </ModernLayout>
+        </SignedIn>
+        <SignedOut>
+          <ModernLayout showChat={false}>
+            <LandingPage />
+          </ModernLayout>
+        </SignedOut>
+      </>
     ),
   },
 
@@ -125,7 +137,7 @@ const appRouter = createBrowserRouter([
   {
     path: "/quiz/:id",
     element: (
-      <ModernLayout>
+      <ModernLayout showChat={false}>
         <ClerkProtectedRoute>
           <QuizPage />
         </ClerkProtectedRoute>
@@ -143,14 +155,14 @@ const appRouter = createBrowserRouter([
     ),
   },
   // PUBLIC — Roadmap page
-  {
-    path: "/roadmap",
-    element: (
-      <ModernLayout>
-        <Roadmap />
-      </ModernLayout>
-    ),
-  },
+  // {
+  //   path: "/roadmap",
+  //   element: (
+  //     <ModernLayout>
+  //       <Roadmap />
+  //     </ModernLayout>
+  //   ),
+  // },
 
   {
     path: "/profile",
@@ -162,7 +174,15 @@ const appRouter = createBrowserRouter([
       </ModernLayout>
     ),
   },
+  {
+    path:"/about",
+    element:(
+      <ModernLayout>
+        <AboutUs/>
+      </ModernLayout>
 
+    )
+  },
   {
     path: "/simulator",
     element: (
@@ -236,7 +256,16 @@ const appRouter = createBrowserRouter([
       </ModernLayout>
     ),
   },
-
+  {
+    path:"/home",
+    element:(
+      <ModernLayout>
+        <ClerkProtectedRoute>
+          <HomePage />
+        </ClerkProtectedRoute>
+      </ModernLayout>
+    ),
+  },
   {
     path: "/bookmarks",
     element: (
